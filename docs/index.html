@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hevy MCP — AI Trainer for Claude</title>
+  <meta name="description" content="Connect Claude to your Hevy workout data. Log workouts, build routines, track goals, and get personalized coaching — on web and mobile." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0f0f;
+      --surface: #1a1a1a;
+      --border: #2a2a2a;
+      --accent: #e85d26;
+      --accent-dim: rgba(232, 93, 38, 0.12);
+      --text: #f0f0f0;
+      --muted: #888;
+      --code-bg: #141414;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ── Layout ── */
+    .container { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+
+    /* ── Nav ── */
+    nav {
+      border-bottom: 1px solid var(--border);
+      padding: 18px 0;
+    }
+    nav .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-logo {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-logo span {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    nav a {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    nav a:hover { color: var(--text); text-decoration: none; }
+
+    /* ── Hero ── */
+    .hero {
+      padding: 96px 0 72px;
+      text-align: center;
+    }
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 20px;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--accent);
+    }
+    .hero p {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 540px;
+      margin: 0 auto 36px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 12px 24px;
+      border-radius: 8px;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.85; text-decoration: none; }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      margin-left: 12px;
+    }
+    .btn-ghost:hover { border-color: var(--muted); }
+
+    /* ── Badge row ── */
+    .badges {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 40px;
+    }
+    .badge {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* ── Section ── */
+    section { padding: 64px 0; border-top: 1px solid var(--border); }
+    section h2 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 32px;
+      letter-spacing: -0.02em;
+    }
+
+    /* ── Tool grid ── */
+    .tool-group { margin-bottom: 36px; }
+    .tool-group h3 {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .tool-list {
+      display: grid;
+      gap: 8px;
+    }
+    .tool-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .tool-name {
+      font-family: "SF Mono", "Fira Code", monospace;
+      font-size: 0.85rem;
+      color: var(--accent);
+      white-space: nowrap;
+      min-width: 220px;
+    }
+    .tool-desc {
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    /* ── Steps ── */
+    .steps { display: grid; gap: 16px; }
+    .step {
+      display: grid;
+      grid-template-columns: 32px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .step-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .step-body h4 { font-size: 0.95rem; font-weight: 600; margin-bottom: 4px; }
+    .step-body p { font-size: 0.875rem; color: var(--muted); }
+
+    code, pre {
+      font-family: "SF Mono", "Fira Code", monospace;
+      font-size: 0.85rem;
+    }
+    .code-block {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-top: 8px;
+      overflow-x: auto;
+    }
+    .code-block code { color: #cdd6f4; line-height: 1.7; white-space: pre; }
+
+    /* ── Prompts ── */
+    .prompt-list { display: grid; gap: 10px; }
+    .prompt {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 12px 16px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    footer a { color: var(--muted); }
+    footer a:hover { color: var(--text); }
+
+    @media (max-width: 600px) {
+      .tool-item { flex-direction: column; gap: 4px; }
+      .tool-name { min-width: unset; }
+      .btn-ghost { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <div class="nav-logo">
+      hevy-mcp <span>MCP</span>
+    </div>
+    <a href="https://github.com/liggardap/hevy-mcp" target="_blank">GitHub →</a>
+  </div>
+</nav>
+
+<div class="hero container">
+  <h1>Your <em>AI personal trainer</em><br>inside Claude</h1>
+  <p>Connect Claude to Hevy. Log workouts, build routines, track goals, and get coaching — on web and mobile.</p>
+  <div>
+    <a class="btn" href="https://github.com/liggardap/hevy-mcp" target="_blank">
+      View on GitHub
+    </a>
+    <a class="btn btn-ghost" href="#setup">Quick setup</a>
+  </div>
+  <div class="badges">
+    <span class="badge">Cloudflare Workers</span>
+    <span class="badge">MCP (Model Context Protocol)</span>
+    <span class="badge">Claude Web + Mobile</span>
+    <span class="badge">Hevy PRO</span>
+    <span class="badge">Free to deploy</span>
+    <span class="badge">Secret token auth</span>
+  </div>
+</div>
+
+<section id="tools">
+  <div class="container">
+    <h2>15 tools, zero friction</h2>
+
+    <div class="tool-group">
+      <h3>Workouts</h3>
+      <div class="tool-list">
+        <div class="tool-item"><span class="tool-name">list_workouts</span><span class="tool-desc">Paginated list of logged workouts, newest first</span></div>
+        <div class="tool-item"><span class="tool-name">get_workout</span><span class="tool-desc">Full details of a single workout by ID</span></div>
+        <div class="tool-item"><span class="tool-name">get_workout_count</span><span class="tool-desc">Total number of workouts logged</span></div>
+        <div class="tool-item"><span class="tool-name">log_workout</span><span class="tool-desc">Log a completed workout with exercises and sets</span></div>
+      </div>
+    </div>
+
+    <div class="tool-group">
+      <h3>Routines</h3>
+      <div class="tool-list">
+        <div class="tool-item"><span class="tool-name">list_routines</span><span class="tool-desc">Paginated list of saved workout routines</span></div>
+        <div class="tool-item"><span class="tool-name">get_routine</span><span class="tool-desc">Full details of a single routine by ID</span></div>
+        <div class="tool-item"><span class="tool-name">create_routine</span><span class="tool-desc">Create a new routine with exercises and sets</span></div>
+        <div class="tool-item"><span class="tool-name">update_routine</span><span class="tool-desc">Edit an existing routine — replaces all exercises and sets</span></div>
+      </div>
+    </div>
+
+    <div class="tool-group">
+      <h3>Exercise Templates</h3>
+      <div class="tool-list">
+        <div class="tool-item"><span class="tool-name">list_exercise_templates</span><span class="tool-desc">Browse all exercise templates to find template IDs</span></div>
+        <div class="tool-item"><span class="tool-name">get_exercise_template</span><span class="tool-desc">Details of a single exercise template by ID</span></div>
+      </div>
+    </div>
+
+    <div class="tool-group">
+      <h3>Routine Folders</h3>
+      <div class="tool-list">
+        <div class="tool-item"><span class="tool-name">list_routine_folders</span><span class="tool-desc">List all routine folders</span></div>
+        <div class="tool-item"><span class="tool-name">create_routine_folder</span><span class="tool-desc">Create a new routine folder</span></div>
+      </div>
+    </div>
+
+    <div class="tool-group">
+      <h3>Profile &amp; Goals — persistent across sessions</h3>
+      <div class="tool-list">
+        <div class="tool-item"><span class="tool-name">get_profile</span><span class="tool-desc">Retrieve stored profile — age, weight, experience, injuries, schedule</span></div>
+        <div class="tool-item"><span class="tool-name">update_profile</span><span class="tool-desc">Update profile fields; omitted fields are kept as-is</span></div>
+        <div class="tool-item"><span class="tool-name">list_goals</span><span class="tool-desc">List all training goals</span></div>
+        <div class="tool-item"><span class="tool-name">set_goal</span><span class="tool-desc">Add a goal with exercise, target, and optional deadline</span></div>
+        <div class="tool-item"><span class="tool-name">delete_goal</span><span class="tool-desc">Remove a goal by ID</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="setup">
+  <div class="container">
+    <h2>Setup in 5 minutes</h2>
+    <div class="steps">
+
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h4>Clone and install</h4>
+          <p>Requires Node.js 18+ and a free Cloudflare account.</p>
+          <div class="code-block"><code>git clone https://github.com/liggardap/hevy-mcp
+cd hevy-mcp
+npm install --ignore-scripts</code></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h4>Log in to Cloudflare</h4>
+          <div class="code-block"><code>npx wrangler login</code></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h4>Store your secrets</h4>
+          <p>Hevy API key — get it at <a href="https://hevy.com/settings?developer" target="_blank">hevy.com/settings?developer</a> (Hevy PRO required).</p>
+          <div class="code-block"><code>npx wrangler secret put HEVY_API_KEY</code></div>
+          <p style="margin-top:12px">MCP secret token — guards the server URL.</p>
+          <div class="code-block"><code>openssl rand -hex 16 | pbcopy   # copies token to clipboard
+npx wrangler secret put MCP_SECRET</code></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h4>Deploy</h4>
+          <div class="code-block"><code>npx wrangler deploy</code></div>
+          <p style="margin-top:8px">Prints your URL: <code style="color:var(--accent)">https://hevy-mcp.&lt;subdomain&gt;.workers.dev</code></p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <h4>Connect to Claude</h4>
+          <p>On <strong>claude.ai</strong> → Settings → Connectors → Add custom connector</p>
+          <div class="code-block"><code>https://hevy-mcp.&lt;subdomain&gt;.workers.dev/sse/&lt;your-MCP_SECRET&gt;</code></div>
+          <p style="margin-top:8px">The secret token is the only thing protecting your Hevy data — keep the URL private. Once added on the web, the connector also appears in Claude Mobile.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="examples">
+  <div class="container">
+    <h2>What you can ask Claude</h2>
+    <div class="prompt-list">
+      <div class="prompt">"Set up my profile: 26 years old, 75 kg, intermediate lifter, training 4 days a week."</div>
+      <div class="prompt">"Based on my last 3 Pull Day workouts, am I progressing on Bent Over Row?"</div>
+      <div class="prompt">"My goal is Bench Press 3×8 @ 70 kg by end of June. Am I on track?"</div>
+      <div class="prompt">"Create a Push/Pull/Legs routine based on the exercises I use most."</div>
+      <div class="prompt">"Log today's Push Day: 9:00–10:05 AM, Bench Press 4×35 kg, Shoulder Press 3×14 kg."</div>
+      <div class="prompt">"I haven't trained in 5 days. Should I deload or push today?"</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>
+      Built with <a href="https://developers.cloudflare.com/workers/" target="_blank">Cloudflare Workers</a> &amp;
+      <a href="https://modelcontextprotocol.io" target="_blank">Model Context Protocol</a>.
+      Data from <a href="https://hevy.com" target="_blank">Hevy</a>.
+    </p>
+    <p style="margin-top:8px">
+      <a href="https://github.com/liggardap/hevy-mcp" target="_blank">GitHub</a>
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>
