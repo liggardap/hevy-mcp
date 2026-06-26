@@ -87,6 +87,8 @@ The Claude connector URL never changes — no need to reconfigure it.
 | `get_workout` | Full details of a single workout by ID |
 | `get_workout_count` | Total number of workouts logged |
 | `log_workout` | Log a completed workout with exercises and sets |
+| `update_workout` | Edit an existing logged workout (replaces all exercises/sets) |
+| `delete_workout` | Permanently delete a logged workout by ID |
 
 ### Routines
 
@@ -96,6 +98,7 @@ The Claude connector URL never changes — no need to reconfigure it.
 | `get_routine` | Full details of a single routine by ID |
 | `create_routine` | Create a new routine with exercises and sets |
 | `update_routine` | Edit an existing routine (replaces all exercises/sets) |
+| `delete_routine` | Permanently delete a saved routine by ID |
 
 ### Exercise Templates
 

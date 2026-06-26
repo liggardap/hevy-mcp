@@ -293,6 +293,74 @@ export class HevyMCP extends McpAgent<Env> {
         )
     );
 
+    this.server.tool(
+      "delete_workout",
+      "Permanently delete a logged workout by its ID. This cannot be undone.",
+      { workoutId: z.string() },
+      async ({ workoutId }) =>
+        run(() => hevyRequest(apiKey(), "DELETE", `/workouts/${workoutId}`))
+    );
+
+    this.server.tool(
+      "update_workout",
+      "Update an existing logged workout by its ID. Replaces all exercises and sets with the new values provided. " +
+        "Use ISO 8601 for start_time and end_time. Each exercise needs an exercise_template_id.",
+      {
+        workoutId: z.string(),
+        title: z.string(),
+        start_time: z.string(),
+        end_time: z.string(),
+        description: z.string().optional(),
+        is_private: z.boolean().optional(),
+        exercises: z.array(
+          z.object({
+            exercise_template_id: z.string(),
+            notes: z.string().optional(),
+            superset_id: z.number().optional(),
+            sets: z.array(
+              z.object({
+                type: z.enum(["normal", "warmup", "dropset", "failure"]),
+                weight_kg: z.number().optional(),
+                reps: z.number().optional(),
+                distance_meters: z.number().optional(),
+                duration_seconds: z.number().optional(),
+                custom_metric: z.number().optional(),
+                rpe: z.number().optional(),
+              })
+            ),
+          })
+        ),
+      },
+      async (args) =>
+        run(() =>
+          hevyRequest(apiKey(), "PUT", `/workouts/${args.workoutId}`, {
+            body: {
+              workout: {
+                title: args.title,
+                description: args.description ?? null,
+                start_time: args.start_time,
+                end_time: args.end_time,
+                is_private: args.is_private ?? false,
+                exercises: args.exercises.map((ex) => ({
+                  exercise_template_id: ex.exercise_template_id,
+                  notes: ex.notes ?? "",
+                  superset_id: ex.superset_id ?? null,
+                  sets: ex.sets.map((s) => ({
+                    type: s.type,
+                    weight_kg: s.weight_kg ?? null,
+                    reps: s.reps ?? null,
+                    distance_meters: s.distance_meters ?? null,
+                    duration_seconds: s.duration_seconds ?? null,
+                    custom_metric: s.custom_metric ?? null,
+                    rpe: s.rpe ?? null,
+                  })),
+                })),
+              },
+            },
+          })
+        )
+    );
+
     // ----- Routines -----
     this.server.tool(
       "list_routines",
@@ -327,6 +395,7 @@ export class HevyMCP extends McpAgent<Env> {
           z.object({
             exercise_template_id: z.string(),
             notes: z.string().optional(),
+            superset_id: z.number().optional(),
             rest_seconds: z.number().optional(),
             sets: z.array(
               z.object({
@@ -335,6 +404,7 @@ export class HevyMCP extends McpAgent<Env> {
                 reps: z.number().optional(),
                 distance_meters: z.number().optional(),
                 duration_seconds: z.number().optional(),
+                custom_metric: z.number().optional(),
               })
             ),
           })
@@ -351,6 +421,7 @@ export class HevyMCP extends McpAgent<Env> {
                 exercises: args.exercises.map((ex) => ({
                   exercise_template_id: ex.exercise_template_id,
                   notes: ex.notes ?? "",
+                  superset_id: ex.superset_id ?? null,
                   rest_seconds: ex.rest_seconds ?? null,
                   sets: ex.sets.map((s) => ({
                     type: s.type,
@@ -358,6 +429,7 @@ export class HevyMCP extends McpAgent<Env> {
                     reps: s.reps ?? null,
                     distance_meters: s.distance_meters ?? null,
                     duration_seconds: s.duration_seconds ?? null,
+                    custom_metric: s.custom_metric ?? null,
                   })),
                 })),
               },
@@ -422,6 +494,14 @@ export class HevyMCP extends McpAgent<Env> {
             },
           })
         )
+    );
+
+    this.server.tool(
+      "delete_routine",
+      "Permanently delete a saved workout routine by its ID. This cannot be undone.",
+      { routineId: z.string() },
+      async ({ routineId }) =>
+        run(() => hevyRequest(apiKey(), "DELETE", `/routines/${routineId}`))
     );
 
     // ----- Exercise templates -----
